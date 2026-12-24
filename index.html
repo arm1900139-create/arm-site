@@ -35,4 +35,46 @@ function find(v){v=v.trim().toLowerCase();let h=v.length<2?[]:Q.filter(q=>(q.n+'
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='quiz-backup.json';a.click()}
 function restore(f){f&&f.text().then(t=>{try{let d=JSON.parse(t);if(!d.wrong||!d.run||!d.marks)throw 0;S=d;save();home()}catch(e){alert('Could not read the backup file.')}})}
 setInterval(()=>{if(cur&&!cur.r.done&&cur.r.left!=null){if(--cur.r.left<=0){cur.r.left=0;finish()}else{bar();save()}}},1000);save();home();
-</script></body></html>
+</script><script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getFirestore, doc, setDoc, getDoc } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDwGz5R4jP4l8qt-QMj6Qr7lfgJsvNI8Ls",
+    authDomain: "armahadi.firebaseapp.com",
+    projectId: "armahadi",
+    storageBucket: "armahadi.firebasestorage.app",
+    messagingSenderId: "418018942622",
+    appId: "1:418018942622:web:ba572fd21db39d31a5e58f",
+    measurementId: "G-RV3ETJF12K"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // ১. ক্লাউডে Mistakes ও Bookmarks সেভ করার ফাংশন
+  window.saveToFirebase = async function(mistakesData, bookmarksData) {
+    try {
+      await setDoc(doc(db, "quizApp", "userProgress"), {
+        mistakes: mistakesData,
+        bookmarks: bookmarksData
+      });
+    } catch (e) {
+      console.error("Error saving data: ", e);
+    }
+  };
+
+  // ২. ক্লাউড থেকে Mistakes ও Bookmarks লোড করার ফাংশন
+  window.loadFromFirebase = async function() {
+    try {
+      const docSnap = await getDoc(doc(db, "quizApp", "userProgress"));
+      if (docSnap.exists()) {
+        return docSnap.data();
+      }
+    } catch (e) {
+      console.error("Error loading data: ", e);
+    }
+    return { mistakes: [], bookmarks: [] };
+  };
+</script>
+</body></html>
